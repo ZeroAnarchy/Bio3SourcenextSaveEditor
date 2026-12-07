@@ -20,6 +20,7 @@ The solution demonstrates a separation of concerns between UI and core logic:
 - `Library`
   - `SaveGame` — main model for reading/writing `.bio3` save files.
   - `Inventory`, `Item`, and enums describing in-save values.
+  - `Library.Immutable` — the same model with an immutable, `With...` style API (e.g. `save.WithHealth(200)`), for F#/functional code and undo/redo. See `Library/README.md`.
   - `ItemImage` mapping (ItemID → atlas index) and `OpenItemAtlasStream()` to get a read-only `Stream` to the embedded atlas image.
   - Targets `net10.0` and has no UI dependencies, so it can be referenced from any .NET project (see `Library/Library.vbproj`).
 

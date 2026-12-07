@@ -73,6 +73,33 @@ Public Structure Item
     End Function
 
     ''' <summary>
+    ''' Returns a copy of this item with a different <see cref="ID"/>. This item is not changed.
+    ''' </summary>
+    Public Function WithID(newId As ItemID) As Item
+        Dim copy = Me
+        copy.ID = newId
+        Return copy
+    End Function
+
+    ''' <summary>
+    ''' Returns a copy of this item with a different <see cref="Ammo"/>. This item is not changed.
+    ''' </summary>
+    Public Function WithAmmo(newAmmo As Byte) As Item
+        Dim copy = Me
+        copy.Ammo = newAmmo
+        Return copy
+    End Function
+
+    ''' <summary>
+    ''' Returns a copy of this item with a different <see cref="Attribute"/>. This item is not changed.
+    ''' </summary>
+    Public Function WithAttribute(newAttribute As ItemAttribute) As Item
+        Dim copy = Me
+        copy.Attribute = newAttribute
+        Return copy
+    End Function
+
+    ''' <summary>
     ''' Gets whether <see cref="ID"/> is an item ID known to the game (0x00 to 0x85).
     ''' </summary>
     ''' <remarks>

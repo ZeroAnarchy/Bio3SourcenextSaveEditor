@@ -71,6 +71,42 @@ End If
 
 - For integration questions, examples, or if you want a small helper added (for example: a `Stream` provider that accepts resource name or culture-specific variants), open an issue describing your use-case.
 
+## Two ways to work: mutable or immutable
+
+Both models give **byte-identical results** for the same edits (the tests check every edit against both); pick whichever style fits your code.
+
+| | `Library` (mutable) | `Library.Immutable` |
+|---|---|---|
+| Style | Set properties, then `Save()` | Every `With...` returns a **new** object |
+| Inventories | Get a copy, change it, assign it back | `save.WithJillsInventory(Function(inv) inv.WithItem(...))` |
+| Good for | Simple scripts and the WPF UI | F#/functional code, undo/redo (just keep the old version), easy testing |
+
+```vbnet
+' Mutable
+Dim sg = New Library.SaveGame("save.bio3")
+sg.Health = 200
+sg.Save()
+
+' Immutable: "save" is never modified; "edited" is a new object
+Imports Library.Immutable
+Dim save = New SaveGame("save.bio3")
+Dim edited = save.WithHealth(200).WithPoisoned(False)
+edited.Save()
+```
+
+```fsharp
+// F#
+open Library
+open Library.Immutable
+
+let edited =
+    SaveGame("save.bio3")
+        .WithHealth(200s)
+        .WithJillsInventory(fun inv -> inv.WithItem(1, ItemID.Handgun, 15uy, ItemAttribute.AmmoDisplayGreen))
+```
+
+Convert between them with `ToMutable()` / `Immutable.SaveGame.FromMutable(...)` (same for `Inventory`). Both are thin layers over one internal class (`Core/SaveBuffer.vb`), which is the only place that knows the save layout, so a fix there applies to both.
+
 ## Offsets
 
 All offsets in `SaveGame` are the addresses from the Shockproof JAMO RE3 hex editing guide (see the root `README.md` for credits) **minus `0x2000`**, because a Sourcenext `.bio3` file holds one slot without the original 0x2000 byte table of contents.
