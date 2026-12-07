@@ -34,15 +34,22 @@ Public Module Utils
     End Function
 
     ''' <summary>
+    ''' Gets a dictionary of every member of enum <typeparamref name="T"/> and its description.
+    ''' </summary>
+    Private Function GetAllDescriptions(Of T As Structure)() As Dictionary(Of T, String)
+        Dim result As New Dictionary(Of T, String)()
+        For Each value As T In [Enum].GetValues(GetType(T))
+            result(value) = GetEnumMemberDescription(Of T)(value)
+        Next
+        Return result
+    End Function
+
+    ''' <summary>
     ''' Gets a dictionary of all <see cref="ItemID"/> enum members and their descriptions.
     ''' </summary>
     ''' <returns>A dictionary of <see cref="ItemID"/> enum members and their descriptions.</returns>
     Public Function GetAllItems() As Dictionary(Of ItemID, String)
-        Dim items As New Dictionary(Of ItemID, String)()
-        For Each value As ItemID In [Enum].GetValues(GetType(ItemID))
-            items(value) = GetEnumMemberDescription(Of ItemID)(value)
-        Next
-        Return items
+        Return GetAllDescriptions(Of ItemID)()
     End Function
 
     ''' <summary>
@@ -50,11 +57,7 @@ Public Module Utils
     ''' </summary>
     ''' <returns>A dictionary of <see cref="ItemAttribute"/> enum members and their descriptions.</returns>
     Public Function GetAllAttributes() As Dictionary(Of ItemAttribute, String)
-        Dim attributes As New Dictionary(Of ItemAttribute, String)()
-        For Each value As ItemAttribute In [Enum].GetValues(GetType(ItemAttribute))
-            attributes(value) = GetEnumMemberDescription(Of ItemAttribute)(value)
-        Next
-        Return attributes
+        Return GetAllDescriptions(Of ItemAttribute)()
     End Function
 
     ''' <summary>
@@ -62,11 +65,7 @@ Public Module Utils
     ''' </summary>
     ''' <returns>A dictionary of <see cref="JillOutfit"/> enum members and their descriptions.</returns>
     Public Function GetAllJillOutfit() As Dictionary(Of JillOutfit, String)
-        Dim outfits As New Dictionary(Of JillOutfit, String)()
-        For Each value As JillOutfit In [Enum].GetValues(GetType(JillOutfit))
-            outfits(value) = GetEnumMemberDescription(Of JillOutfit)(value)
-        Next
-        Return outfits
+        Return GetAllDescriptions(Of JillOutfit)()
     End Function
 
     ''' <summary>
@@ -74,11 +73,7 @@ Public Module Utils
     ''' </summary>
     ''' <returns>A dictionary of <see cref="PlayArea"/> enum members and their descriptions.</returns>
     Public Function GetAllPlayArea() As Dictionary(Of PlayArea, String)
-        Dim areas As New Dictionary(Of PlayArea, String)()
-        For Each value As PlayArea In [Enum].GetValues(GetType(PlayArea))
-            areas(value) = GetEnumMemberDescription(Of PlayArea)(value)
-        Next
-        Return areas
+        Return GetAllDescriptions(Of PlayArea)()
     End Function
 
     ''' <summary>
@@ -86,11 +81,7 @@ Public Module Utils
     ''' </summary>
     ''' <returns>A dictionary of <see cref="PlayerCharacter" /> enum members and their descriptions.</returns>
     Public Function GetAllPlayerCharacter() As Dictionary(Of PlayerCharacter, String)
-        Dim characters As New Dictionary(Of PlayerCharacter, String)()
-        For Each value As PlayerCharacter In [Enum].GetValues(GetType(PlayerCharacter))
-            characters(value) = GetEnumMemberDescription(Of PlayerCharacter)(value)
-        Next
-        Return characters
+        Return GetAllDescriptions(Of PlayerCharacter)()
     End Function
 
     ''' <summary>

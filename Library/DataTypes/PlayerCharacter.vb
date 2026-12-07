@@ -3,7 +3,7 @@
 ''' <summary>
 ''' Defines the player character types available in the game.
 ''' </summary>
-Public Enum PlayerCharacter
+Public Enum PlayerCharacter As Byte
     ''' <summary>
     ''' Jill Valentine, Normal Outfit
     ''' </summary>

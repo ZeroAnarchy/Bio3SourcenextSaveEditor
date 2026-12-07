@@ -32,10 +32,10 @@ Public Enum PlayArea As Byte
     ''' <summary>
     ''' Shows first the Mercenaries-minigame ending, then the
     ''' ending video of the main game (the one without Barry
-    ''' Burton, assuming 0x2250 has been set to 00. If not,
+    ''' Burton, assuming 0x0250 has been set to 00. If not,
     ''' then it only crashes).
     ''' </summary>
-    <Description("Shows first the Mercenaries-minigame ending, then the ending video of the main game (the one without Barry Burton, assuming 0x2250 has been set to 00. If not, then it only crashes).")>
+    <Description("Shows first the Mercenaries-minigame ending, then the ending video of the main game (the one without Barry Burton, assuming 0x0250 has been set to 00. If not, then it only crashes).")>
     Weird1 = &H5
     ''' <summary>
     ''' Downtown again. I have no idea what's different here.
