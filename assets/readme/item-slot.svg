@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="430" viewBox="0 0 1200 430" role="img" aria-labelledby="t d">
+  <title id="t">Anatomy of an item slot and of the health value</title>
+  <desc id="d">One inventory slot is four bytes: item ID, ammo, attribute and a zero byte. Health is a two byte little-endian number: E7 03 is 999.</desc>
+  <rect width="1200" height="430" rx="24" fill="#0C0D0F"/>
+  <text x="56" y="56" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="20" letter-spacing="0.5" fill="#9A9DA4">INVENTORY SLOT · 4 BYTES · 0x040C</text>
+  <rect x="56" y="84" width="116" height="68" rx="8" fill="#2A1412" stroke="#E5483C" stroke-width="2"/><text x="114.0" y="131.3" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="38" font-weight="700" fill="#E5483C">0F</text>
+  <text x="196" y="114" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="700" fill="#EDE8DC">Item ID</text>
+  <text x="196" y="142" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" fill="#9A9DA4">0F = M4A1 assault rifle, auto mode</text>
+  <rect x="56" y="168" width="116" height="68" rx="8" fill="#1D2025" stroke="#2A2D33" stroke-width="1.5"/><text x="114.0" y="215.3" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="38" font-weight="700" fill="#EDE8DC">FF</text>
+  <text x="196" y="198" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="700" fill="#EDE8DC">Ammo / uses</text>
+  <text x="196" y="226" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" fill="#9A9DA4">FF = 255 remaining</text>
+  <rect x="56" y="252" width="116" height="68" rx="8" fill="#2A2210" stroke="#E3A72F" stroke-width="2"/><text x="114.0" y="299.3" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="38" font-weight="700" fill="#E3A72F">17</text>
+  <text x="196" y="282" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="700" fill="#EDE8DC">Attribute</text>
+  <text x="196" y="310" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" fill="#9A9DA4">display mode (0x17: undocumented)</text>
+  <rect x="56" y="336" width="116" height="68" rx="8" fill="#1D2025" stroke="#2A2D33" stroke-width="1.5"/><text x="114.0" y="383.3" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="38" font-weight="700" fill="#9A9DA4">00</text>
+  <text x="196" y="366" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="700" fill="#EDE8DC">Always 00</text>
+  <text x="196" y="394" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" fill="#9A9DA4">kept as-is when saving</text>
+  <rect x="650" y="40" width="502" height="350" rx="18" fill="#15171B" stroke="#2A2D33" stroke-width="1.5"/>
+  <text x="680" y="84" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="20" letter-spacing="0.5" fill="#9A9DA4">HEALTH · 0x0214 · 2 BYTES</text>
+  <rect x="680" y="110" width="116" height="68" rx="8" fill="#1D2025" stroke="#2A2D33" stroke-width="1.5"/><text x="738.0" y="157.3" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="38" font-weight="700" fill="#EDE8DC">E7</text>
+  <rect x="812" y="110" width="116" height="68" rx="8" fill="#1D2025" stroke="#2A2D33" stroke-width="1.5"/><text x="870.0" y="157.3" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="38" font-weight="700" fill="#EDE8DC">03</text>
+  <text x="680" y="226" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="34" font-weight="800" fill="#EDE8DC">= 0x03E7 = 999</text>
+  <text x="680" y="258" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" fill="#9A9DA4">16-bit little-endian: low byte first</text>
+  <line x1="680" y1="286" x2="1122" y2="286" stroke="#2A2D33" stroke-width="1.5"/>
+  <text x="680" y="326" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="24" fill="#EDE8DC">WithHealth(200)</text>
+  <text x="680" y="364" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="22" fill="#9A9DA4">writes <tspan fill="#E3A72F" font-weight="700">C8 00</tspan> at 0x0214</text>
+</svg>

@@ -1,21 +1,29 @@
 ﻿Imports System.IO
 
 ''' <summary>
-''' Represents a RE3 Save File.
+''' Represents a RE3 (Sourcenext) save file: one <c>.bio3</c> file holds a single save slot.
+''' This is the mutable model: properties change the save in place until <see cref="Save"/> is called.
+''' For an immutable alternative with the same behaviour see <see cref="Immutable.SaveGame"/>.
 ''' </summary>
+''' <remarks>
+''' Offsets follow "A guide to Resident Evil 3: Nemesis hex editing" by "Shockproof" Jamo Koivisto
+''' (GameFAQs). That guide documents the original PC version, where BU00.SAV holds 15 slots after
+''' an 0x2000 byte table of contents and addresses refer to slot 1. A Sourcenext .bio3 file has no
+''' table of contents, so every offset is the guide's address minus 0x2000
+''' (e.g. guide 0x2208 = difficulty = 0x0208 here). The layout itself lives in <c>SaveBuffer</c>.
+''' </remarks>
 Public Class SaveGame
-    Private ReadOnly _file As IO.FileInfo
-    Private bytes() As Byte
+    Private ReadOnly _file As FileInfo
+    Private ReadOnly buffer As SaveBuffer
 
-    ' Add near the top of the class (after bytes declaration)
-    Private Const InventorySlots As Integer = 10
-    Private Const ItemBoxSlots As Integer = 63
-    Private Const ItemSize As Integer = 4
+    ''' <summary>
+    ''' The smallest data length that contains every field this class reads or writes.
+    ''' </summary>
+    Public Const MinimumDataLength As Integer = SaveBuffer.MinimumDataLength
 
     ''' <summary>
     ''' Gets the file info of the save game.
     ''' </summary>
-    ''' <returns>A <see cref="FileInfo"/> object representing the save file.</returns>
     Public ReadOnly Property File As FileInfo
         Get
             Return _file
@@ -25,422 +33,355 @@ Public Class SaveGame
     ''' <summary>
     ''' Initializes a new instance of the <see cref="SaveGame"/> class from a file.
     ''' </summary>
-    ''' <param name="file">The save file.</param>
-    Public Sub New(file As IO.FileInfo)
-        _file = file
-        LoadSaveData()
+    ''' <exception cref="InvalidDataException">Thrown when the file is too small to be a save.</exception>
+    Public Sub New(file As FileInfo)
+        Me.New(IO.File.ReadAllBytes(file.FullName), file)
     End Sub
 
     ''' <summary>
     ''' Initializes a new instance of the <see cref="SaveGame"/> class from a file path.
     ''' </summary>
-    ''' <param name="filePath">The path to the save file.</param>
+    ''' <exception cref="InvalidDataException">Thrown when the file is too small to be a save.</exception>
     Public Sub New(filePath As String)
-        _file = New IO.FileInfo(filePath)
-        LoadSaveData()
+        Me.New(New FileInfo(filePath))
     End Sub
 
     ''' <summary>
-    ''' Initializes a new instance of the <see cref="SaveGame"/> class from a byte array and file path.
+    ''' Initializes a new instance of the <see cref="SaveGame"/> class from save data and a file path.
+    ''' The array is copied.
     ''' </summary>
-    ''' <param name="data">The byte array containing the save data.</param>
-    ''' <param name="filePath">The path to the save file.</param>
+    ''' <exception cref="InvalidDataException">Thrown when the data is too small to be a save.</exception>
     Public Sub New(data As Byte(), filePath As String)
-        _file = New IO.FileInfo(filePath)
-        LoadSaveData(data:=data)
+        Me.New(data, New FileInfo(filePath))
     End Sub
 
     ''' <summary>
-    ''' Initializes a new instance of the <see cref="SaveGame"/> class from a byte array and file info.
+    ''' Initializes a new instance of the <see cref="SaveGame"/> class from save data and file info.
+    ''' The array is copied.
     ''' </summary>
-    ''' <param name="data">The byte array containing the save data.</param>
-    ''' <param name="fileInfo">The file info for the save file.</param>
+    ''' <exception cref="InvalidDataException">Thrown when the data is too small to be a save.</exception>
     Public Sub New(data As Byte(), fileInfo As FileInfo)
         _file = fileInfo
-        LoadSaveData(data:=data)
-    End Sub
-
-    ''' <summary>
-    ''' Loads the save data from the file.
-    ''' </summary>
-    Private Sub LoadSaveData()
-        ' Load the save data from the file into the bytes array
-        bytes = IO.File.ReadAllBytes(_file.FullName)
-    End Sub
-
-    ''' <summary>
-    ''' Loads the save data from a byte array.
-    ''' </summary>
-    ''' <param name="data">The byte array containing the save data.</param>
-    Private Sub LoadSaveData(data As Byte())
-        bytes = data
+        buffer = New SaveBuffer(data)
     End Sub
 
     ''' <summary>
     ''' Saves the modified save data back to the file.
     ''' </summary>
     Public Sub Save()
-        ' Save the bytes array back to the file
-        IO.File.WriteAllBytes(_file.FullName, bytes)
+        IO.File.WriteAllBytes(_file.FullName, buffer.ToBytes())
     End Sub
 
     ''' <summary>
-    ''' Gets or sets the difficulty mode of the save game.
+    ''' Gets a copy of the current (possibly modified) save data, exactly as <see cref="Save"/> would write it.
     ''' </summary>
-    ''' <returns>True if the difficulty is set to easy mode; false if hard mode.</returns>
+    Public Function ToBytes() As Byte()
+        Return buffer.ToBytes()
+    End Function
+
+    ''' <summary>
+    ''' Gets or sets the raw elapsed-time counter of the save game.
+    ''' </summary>
+    ''' <remarks>The unit of this counter is not documented, only that 0 resets the clock.</remarks>
+    Public Property Time As UInteger
+        Get
+            Return buffer.Time
+        End Get
+        Set(value As UInteger)
+            buffer.Time = value
+        End Set
+    End Property
+
+    ''' <summary>
+    ''' Gets or sets the health of the player character (Jill or Carlos). Normal maximum is 200 (0x00C8).
+    ''' </summary>
+    ''' <exception cref="ArgumentOutOfRangeException">Thrown when set to a negative value (the game treats that as dead).</exception>
+    Public Property Health As Short
+        Get
+            Return buffer.Health
+        End Get
+        Set(value As Short)
+            buffer.Health = value
+        End Set
+    End Property
+
+    ''' <summary>
+    ''' Gets or sets the difficulty mode. True = easy, false = hard.
+    ''' </summary>
     Public Property Difficulty As Boolean
         Get
-            ' offset 0x0208, 1 byte
-            ' 1 = easy mode
-            ' 0 = hard mode
-            Return bytes(&H208) = 1
+            Return buffer.Difficulty
         End Get
         Set(value As Boolean)
-            bytes(&H208) = If(value, CByte(1), CByte(0))
+            buffer.Difficulty = value
         End Set
     End Property
 
     ''' <summary>
-    ''' Gets or sets the X and Y coordinates of the player in the save game.
+    ''' Gets or sets the X and Y coordinates of the player.
     ''' </summary>
-    ''' <returns>A <see cref="KeyValuePair(Of Short, Short)"/> representing the X and Y coordinates.</returns>
     Public Property XYCoordinates As KeyValuePair(Of Short, Short)
         Get
-            ' offset 0x020E = X coordinates, 0000-FFFF
-            ' offset 0x0212 = Y coordinates, 0000-FFFF
-            ' both 16 bit values
-            Dim x As Short = BitConverter.ToInt16(bytes, &H20E)
-            Dim y As Short = BitConverter.ToInt16(bytes, &H212)
-            Return New KeyValuePair(Of Short, Short)(x, y)
+            Return buffer.XYCoordinates
         End Get
         Set(value As KeyValuePair(Of Short, Short))
-            ' offset 0x020E = X coordinates, 0000-FFFF
-            BitConverter.GetBytes(value.Key).CopyTo(bytes, &H20E)
-            ' offset 0x0212 = Y coordinates, 0000-FFFF
-            BitConverter.GetBytes(value.Value).CopyTo(bytes, &H212)
+            buffer.XYCoordinates = value
         End Set
     End Property
 
     ''' <summary>
-    ''' Gets the X coordinate of the player in the save game.
+    ''' Gets the X coordinate of the player.
     ''' </summary>
-    ''' <returns>The X coordinate as a <see cref="Short"/>.</returns>
     Public ReadOnly Property XCoordinate As Short
         Get
-            Return XYCoordinates.Key
+            Return buffer.XYCoordinates.Key
         End Get
     End Property
 
     ''' <summary>
-    ''' Gets the Y coordinate of the player in the save game.
+    ''' Gets the Y coordinate of the player.
     ''' </summary>
-    ''' <returns>The Y coordinate as a <see cref="Short"/>.</returns>
     Public ReadOnly Property YCoordinate As Short
         Get
-            Return XYCoordinates.Value
+            Return buffer.XYCoordinates.Value
         End Get
     End Property
 
     ''' <summary>
-    ''' Gets or sets the number of epilogues unlocked in the save game.
+    ''' Gets or sets the number of epilogues unlocked. Set to 8 to unlock all (the game must still be finished once).
     ''' </summary>
-    ''' <returns>The number of epilogues unlocked as a <see cref="Byte"/>.</returns>
-    ''' <remarks>Set to 08 to unlock all epilogues, but the game still needs to be finished at least once.</remarks>
+    ''' <exception cref="ArgumentOutOfRangeException">Thrown when set above 8.</exception>
     Public Property EpiloguesUnlocked As Byte
         Get
-            ' 0x0216, 1 byte
-            ' 08 = unlocked all epilogues
-            ' basically, how many epilogues have been unlocked
-            Return bytes(&H216)
+            Return buffer.EpiloguesUnlocked
         End Get
         Set(value As Byte)
-            If value > &H8 Then
-                Throw New ArgumentOutOfRangeException(NameOf(value), "EpiloguesUnlocked cannot be greater than 8.")
-            End If
-            bytes(&H216) = value
+            buffer.EpiloguesUnlocked = value
         End Set
     End Property
 
     ''' <summary>
-    ''' Gets or sets the number of saves made in the save game.
+    ''' Gets or sets the number of saves made.
     ''' </summary>
-    ''' <returns>The number of saves made as a <see cref="Byte"/>.</returns>
     Public Property NumOfSaves As Byte
         Get
-            ' 0x0218 1 byte
-            ' number of saves made, 00-FF
-            Return bytes(&H218)
+            Return buffer.NumOfSaves
         End Get
         Set(value As Byte)
-            bytes(&H218) = value
+            buffer.NumOfSaves = value
         End Set
     End Property
 
     ''' <summary>
-    ''' Gets or sets the name of the save game.
+    ''' Gets or sets the raw name id of the save game (warehouse, alley, ...).
     ''' </summary>
-    ''' <returns>The name of the save game as a <see cref="Byte"/>.</returns>
     ''' <remarks>Still a TODO: for research.</remarks>
     Public Property SaveGameName As Byte
         Get
-            '0x021B = name of savegame (warehouse, alley, etc.)
-            'todo: which value shows which name
-            ' 8-bit 00-ff value
-            Return bytes(&H21B)
+            Return buffer.SaveGameName
         End Get
         Set(value As Byte)
-            bytes(&H21B) = value
+            buffer.SaveGameName = value
         End Set
     End Property
 
     ''' <summary>
-    ''' Gets or sets the current play area in the save game.
+    ''' Gets or sets the current play area.
     ''' </summary>
-    ''' <returns>The current play area as a <see cref="PlayArea"/>.</returns>
     Public Property Area As PlayArea
         Get
-            ' 0x024E = current play area
-            ' 0x00 - 0x06 (see PlayArea enum)
-            Return CType(bytes(&H24E), PlayArea)
+            Return buffer.Area
         End Get
         Set(value As PlayArea)
-            bytes(&H24E) = CByte(value)
+            buffer.Area = value
         End Set
     End Property
 
     ''' <summary>
-    ''' Gets or sets the current room/event in the save game.
+    ''' Gets or sets the current room/event.
     ''' </summary>
-    ''' <returns>The current room/event as a <see cref="Byte"/>.</returns>
     ''' <remarks>Still a TODO: for research.</remarks>
     Public Property Room As Byte
         Get
-            ' 0x0250 &H0-&H20 mostly work
-            ' todo: still need more research
-            Return bytes(&H250)
+            Return buffer.Room
         End Get
         Set(value As Byte)
-            bytes(&H250) = value
+            buffer.Room = value
         End Set
     End Property
 
     ''' <summary>
-    ''' Gets or sets the player character in the save game.
+    ''' Gets or sets the player character.
     ''' </summary>
-    ''' <returns>The player character as a <see cref="PlayerCharacter"/>.</returns>
     ''' <remarks>
     ''' <see cref="Outfit"/> is more reliable in setting Jill's outfit since it seems
     ''' to override the values <see cref="PlayerCharacter.Jill_NormalClothes"/> until <see cref="PlayerCharacter.Jill_AnotherNormal"/> set here.
     ''' </remarks>
     Public Property Character As PlayerCharacter
         Get
-            ' 0x025E 00-0F based on enum
-            ' basically the character being played
-            Return CType(bytes(&H25E), PlayerCharacter)
+            Return buffer.Character
         End Get
         Set(value As PlayerCharacter)
-            bytes(&H25E) = CByte(value)
+            buffer.Character = value
         End Set
     End Property
 
     ''' <summary>
-    ''' Unlocks all maps in the save game.
+    ''' Unlocks all maps. Only the two documented map bytes (0x03FF and 0x0403) are written.
     ''' </summary>
     Public Sub UnlockAllMaps()
-        ' 0x03FF - 0x0403 -> if set to FF, all maps are unlocked
-        For i As Integer = &H3FF To &H403
-            bytes(i) = &HFF
-        Next
+        buffer.UnlockAllMaps()
     End Sub
 
     ''' <summary>
-    ''' Unlocks all files in the game, optionally setting if Jill's Diary is
-    ''' available as well.
+    ''' Unlocks all files, optionally making Jill's Diary available as well.
     ''' </summary>
     ''' <param name="JillsDiary">Set to True if you wish to unlock Jill's diary.</param>
     Public Sub UnlockAllFiles(Optional ByVal JillsDiary As Boolean = False)
-        ' 0x0404 until 0x409 -> if set to FF, all files are unlocked
-        ' if JillsDiary = true, 0x0408 = 1E and 0x0409 = 00
-        For i As Integer = &H404 To &H409
-            If JillsDiary AndAlso i = &H408 Then
-                bytes(i) = &H1E
-            ElseIf JillsDiary AndAlso i = &H409 Then
-                bytes(i) = &H0
-            Else
-                bytes(i) = &HFF
-            End If
-        Next
+        buffer.UnlockAllFiles(JillsDiary)
     End Sub
 
     ''' <summary>
-    ''' Gets or sets the inventory of Jill in the save game.
+    ''' Gets or sets Jill's inventory. The getter returns a detached copy: assign it back to apply changes.
     ''' </summary>
-    ''' <returns>The inventory of Jill as an <see cref="Inventory"/>.</returns>
+    ''' <exception cref="ArgumentException">Thrown by the setter for the wrong slot count or an item ID above 0x85.</exception>
     Public Property JillsInventory As Inventory
         Get
-            Dim inventoryBytes(InventorySlots * ItemSize - 1) As Byte
-            Array.Copy(bytes, &H40C, inventoryBytes, 0, inventoryBytes.Length)
-            Return New Inventory(inventoryBytes)
+            Return buffer.JillsInventory
         End Get
         Set(value As Inventory)
-            Dim invBytes = value.ToBytes()
-            If invBytes.Length <> InventorySlots * ItemSize Then
-                Throw New ArgumentException($"Jill inventory must be {InventorySlots * ItemSize} bytes.", NameOf(value))
-            End If
-            Array.Copy(invBytes, 0, bytes, &H40C, invBytes.Length)
+            buffer.JillsInventory = value
         End Set
     End Property
 
     ''' <summary>
-    ''' Gets or sets the item box of Jill in the save game.
+    ''' Gets or sets Jill's item box. The getter returns a detached copy: assign it back to apply changes.
     ''' </summary>
-    ''' <returns>The item box of Jill as an <see cref="Inventory"/>.</returns>
+    ''' <exception cref="ArgumentException">Thrown by the setter for the wrong slot count or an item ID above 0x85.</exception>
     Public Property JillsItemBox As Inventory
         Get
-            Dim itemBoxBytes(ItemBoxSlots * ItemSize - 1) As Byte
-            Array.Copy(bytes, &H434, itemBoxBytes, 0, itemBoxBytes.Length)
-            Return New Inventory(itemBoxBytes)
+            Return buffer.JillsItemBox
         End Get
         Set(value As Inventory)
-            Dim boxBytes = value.ToBytes()
-            If boxBytes.Length <> ItemBoxSlots * ItemSize Then
-                Throw New ArgumentException($"Jill item box must be {ItemBoxSlots * ItemSize} bytes.", NameOf(value))
-            End If
-            Array.Copy(boxBytes, 0, bytes, &H434, boxBytes.Length)
+            buffer.JillsItemBox = value
         End Set
     End Property
 
     ''' <summary>
-    ''' Gets or sets the current weapon of Jill in the save game.
+    ''' Gets or sets the weapon Jill has equipped.
     ''' </summary>
-    ''' <returns>The current weapon of Jill as an <see cref="ItemID"/>.</returns>
     Public Property JillsWeapon As ItemID
         Get
-            ' 0x0535 = Jill's current weapon
-            Return CType(bytes(&H535), ItemID)
+            Return buffer.JillsWeapon
         End Get
         Set(value As ItemID)
-            bytes(&H535) = CByte(value)
+            buffer.JillsWeapon = value
         End Set
     End Property
 
     ''' <summary>
-    ''' Gets or sets whether Jill's sidepack is enabled in the save game.
+    ''' Gets or sets whether Jill's sidepack is enabled.
     ''' </summary>
-    ''' <returns>True if Jill's sidepack is enabled; otherwise, false.</returns>
     Public Property JillSidepackEnabled As Boolean
         Get
-            ' 0x0536 = Sidepack status
-            ' enabled: 0A
-            ' disabled: 08
-            Return bytes(&H536) = &HA
+            Return buffer.JillSidepackEnabled
         End Get
         Set(value As Boolean)
-            bytes(&H536) = If(value, &HA, &H8)
+            buffer.JillSidepackEnabled = value
         End Set
     End Property
 
     ''' <summary>
-    ''' Gets or sets the inventory of Carlos in the save game.
+    ''' Gets or sets Carlos's inventory. The getter returns a detached copy: assign it back to apply changes.
     ''' </summary>
-    ''' <returns>The inventory of Carlos as an <see cref="Inventory"/>.</returns>
+    ''' <exception cref="ArgumentException">Thrown by the setter for the wrong slot count or an item ID above 0x85.</exception>
     Public Property CarlosInventory As Inventory
         Get
-            ' inventory 1: 0x054C, 2: 0x0550, ..., 10: 0x0570, each item is 4 bytes
-            Dim inventoryBytes(InventorySlots * ItemSize - 1) As Byte
-            Array.Copy(bytes, &H54C, inventoryBytes, 0, inventoryBytes.Length)
-            Return New Inventory(inventoryBytes)
+            Return buffer.CarlosInventory
         End Get
         Set(value As Inventory)
-            Dim invBytes = value.ToBytes()
-            If invBytes.Length <> InventorySlots * ItemSize Then
-                Throw New ArgumentException($"Carlos inventory must be {InventorySlots * ItemSize} bytes.", NameOf(value))
-            End If
-            Array.Copy(value.ToBytes(), 0, bytes, &H54C, invBytes.Length)
+            buffer.CarlosInventory = value
         End Set
     End Property
 
     ''' <summary>
-    ''' Gets or sets the item box of Carlos in the save game.
+    ''' Gets or sets Carlos's item box. The getter returns a detached copy: assign it back to apply changes.
     ''' </summary>
-    ''' <returns>The item box of Carlos as an <see cref="Inventory"/>.</returns>
+    ''' <exception cref="ArgumentException">Thrown by the setter for the wrong slot count or an item ID above 0x85.</exception>
     Public Property CarlosItemBox As Inventory
         Get
-            ' item box slot 1: 0x0574, 2: 0x0578, ..., bottom: 0x0670, each item is 4 bytes
-            Dim itemBoxBytes(ItemBoxSlots * ItemSize - 1) As Byte
-            Array.Copy(bytes, &H574, itemBoxBytes, 0, itemBoxBytes.Length)
-            Return New Inventory(itemBoxBytes)
+            Return buffer.CarlosItemBox
         End Get
         Set(value As Inventory)
-            Dim boxBytes = value.ToBytes()
-            If boxBytes.Length <> ItemBoxSlots * ItemSize Then
-                Throw New ArgumentException($"Carlos item box must be {ItemBoxSlots * ItemSize} bytes.", NameOf(value))
-            End If
-            Array.Copy(boxBytes, 0, bytes, &H574, boxBytes.Length)
+            buffer.CarlosItemBox = value
         End Set
     End Property
 
     ''' <summary>
-    ''' Gets or sets the current weapon of Carlos in the save game.
+    ''' Gets or sets the weapon Carlos has equipped.
     ''' </summary>
-    ''' <returns>The current weapon of Carlos as an <see cref="ItemID"/>.</returns>
     Public Property CarlosWeapon As ItemID
         Get
-            ' 0x0675 = Carlos's current weapon
-            Return CType(bytes(&H675), ItemID)
+            Return buffer.CarlosWeapon
         End Get
         Set(value As ItemID)
-            bytes(&H675) = CByte(value)
+            buffer.CarlosWeapon = value
         End Set
     End Property
 
     ''' <summary>
-    ''' Gets or sets whether Carlos's sidepack is enabled in the save game.
+    ''' Gets or sets whether Carlos's sidepack is enabled.
     ''' </summary>
-    ''' <returns>True if Carlos's sidepack is enabled; otherwise, false.</returns>
+    Public Property CarlosSidepackEnabled As Boolean
+        Get
+            Return buffer.CarlosSidepackEnabled
+        End Get
+        Set(value As Boolean)
+            buffer.CarlosSidepackEnabled = value
+        End Set
+    End Property
+
+    ''' <summary>
+    ''' Gets or sets whether Carlos's sidepack is enabled.
+    ''' </summary>
+    <Obsolete("Use CarlosSidepackEnabled, which matches JillSidepackEnabled.")>
     Public Property CarlosSidepack As Boolean
         Get
-            ' 0x0676 = Sidepack status
-            ' enabled: 0A
-            ' disabled: 08
-            Return bytes(&H676) = &HA
+            Return CarlosSidepackEnabled
         End Get
         Set(value As Boolean)
-            bytes(&H676) = If(value, &HA, &H8)
+            CarlosSidepackEnabled = value
         End Set
     End Property
 
     ''' <summary>
-    ''' Gets or sets Jill's outfit in the save game.
+    ''' Gets or sets Jill's outfit. Prefer this over <see cref="Character"/> for Jill's appearance.
     ''' </summary>
-    ''' <returns>The outfit of Jill as a <see cref="JillOutfit"/>.</returns>
-    ''' <remarks>
-    ''' You should select Jill's outfit here instead of <see cref="Character"/>.
-    '''  The value here might override Jill's appearance set on <see cref="Character"/>.
-    ''' </remarks>
     Public Property Outfit As JillOutfit
         Get
-            ' 0x08D4, 1 byte, 00-07 based on enum
-            Return CType(bytes(&H8D4), JillOutfit)
+            Return buffer.Outfit
         End Get
         Set(value As JillOutfit)
-            bytes(&H8D4) = CByte(value)
+            buffer.Outfit = value
         End Set
     End Property
 
     ''' <summary>
-    ''' Gets or sets whether the player is poisoned in the save game.
+    ''' Gets or sets whether the player is poisoned.
     ''' </summary>
-    ''' <returns>True if the player is poisoned; otherwise, false.</returns>
     Public Property Poisoned As Boolean
         Get
-            ' 0x021A, 1 byte
-            ' 8F = not poisoned
-            ' 00 = poisoned
-            Return bytes(&H21A) = &H8F
+            Return buffer.Poisoned
         End Get
         Set(value As Boolean)
-            bytes(&H21A) = If(value, &H8F, &H0)
+            buffer.Poisoned = value
         End Set
     End Property
+
+    ''' <summary>
+    ''' Gets the inner buffer; used by the immutable model to convert between the two.
+    ''' </summary>
+    Friend Function CloneBuffer() As SaveBuffer
+        Return buffer.Clone()
+    End Function
 End Class

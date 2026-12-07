@@ -45,9 +45,13 @@ Public Structure Item
     ''' </summary>
     ''' <param name="bytes">The byte array representing the item.</param>
     ''' <exception cref="InvalidCastException">Thrown when the byte array is not exactly 4 bytes long.</exception>
-    ''' <exception cref="InvalidCastException">Thrown when the fourth byte is not 0x00.</exception>
+    ''' <remarks>
+    ''' The fourth byte is kept as-is, even when it is not 0x00, so that loading and saving a
+    ''' save file never alters bytes the editor does not understand.
+    ''' </remarks>
     <Description("Initializes a new instance of the Item structure from a byte array.")>
     Public Sub New(bytes As Byte())
+        ArgumentNullException.ThrowIfNull(bytes, NameOf(bytes))
         If bytes.Length <> 4 Then
             Throw New InvalidCastException($"Byte array for Item must be exactly 4 bytes long. Current bytes data: {BitConverter.ToString(bytes)}.")
         End If
@@ -67,4 +71,44 @@ Public Structure Item
     Public Function ToBytes() As Byte()
         Return New Byte() {CByte(ID), Ammo, CByte(Attribute), FourthByte}
     End Function
+
+    ''' <summary>
+    ''' Returns a copy of this item with a different <see cref="ID"/>. This item is not changed.
+    ''' </summary>
+    Public Function WithID(newId As ItemID) As Item
+        Dim copy = Me
+        copy.ID = newId
+        Return copy
+    End Function
+
+    ''' <summary>
+    ''' Returns a copy of this item with a different <see cref="Ammo"/>. This item is not changed.
+    ''' </summary>
+    Public Function WithAmmo(newAmmo As Byte) As Item
+        Dim copy = Me
+        copy.Ammo = newAmmo
+        Return copy
+    End Function
+
+    ''' <summary>
+    ''' Returns a copy of this item with a different <see cref="Attribute"/>. This item is not changed.
+    ''' </summary>
+    Public Function WithAttribute(newAttribute As ItemAttribute) As Item
+        Dim copy = Me
+        copy.Attribute = newAttribute
+        Return copy
+    End Function
+
+    ''' <summary>
+    ''' Gets whether <see cref="ID"/> is an item ID known to the game (0x00 to 0x85).
+    ''' </summary>
+    ''' <remarks>
+    ''' Per the save hacking guide, IDs 0x86 to 0xFF make the game crash when the inventory is accessed.
+    ''' </remarks>
+    <Description("Gets whether the item ID is known to the game.")>
+    Public ReadOnly Property IsValid As Boolean
+        Get
+            Return [Enum].IsDefined(GetType(ItemID), ID)
+        End Get
+    End Property
 End Structure

@@ -1,100 +1,137 @@
-[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/Y0F020WAJC)
- 
- # Bio3SourcenextSaveEditor — Solution README
+<p align="center">
+  <img src="./assets/readme/hero.svg" width="100%" alt="Bio3SourcenextSaveEditor, a save editor and .NET library for Resident Evil 3: Nemesis (Sourcenext) .bio3 files, shown with the real bytes of Jill's first inventory slots decoded: M4A1 auto, Magnum, rocket launcher, herb mix and first aid spray.">
+</p>
 
-This repository contains a small solution for editing Resident Evil 3 `.bio3` save files for The Resident Evil 3: Nemesis (Sourcenext) version. It is split into two projects:
+<p align="center">
+  <a href="https://ko-fi.com/Y0F020WAJC"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support on Ko-fi"></a>
+</p>
 
-- `Bio3SourcenextSaveEditor` — a WPF desktop application providing a graphical editor for save files.
-- `Library` — a platform-agnostic class library that implements the save-file model and helpers.
+Edit your **Resident Evil 3: Nemesis (Sourcenext)** saves. One `.bio3` file is one save slot: open it, change the inventory, item box, weapons, difficulty and more, then save. The same code is also a **.NET library**, so you can script edits or build your own tool.
 
-Both projects are developed in Visual Basic .NET.
+> [!WARNING]
+> The editor writes to the save file in place. **Work on a copy** until you trust it.
 
-## Purpose
+## What you can edit
 
-The solution demonstrates a separation of concerns between UI and core logic:
-- The `Library` project performs all save-file parsing, in-memory modifications, and exposes a minimal UI-agnostic API (including a stream to the embedded item atlas asset).
-- The `Bio3SourcenextSaveEditor` project implements a responsive WPF user interface that consumes the `Library` API and renders item images.
+| | Editor (WPF) | Library |
+| --- | :---: | :---: |
+| Jill's and Carlos's inventory and item box: item, ammo, attribute | ✅ | ✅ |
+| Equipped weapon, sidepack | ✅ | ✅ |
+| Difficulty, unlocked epilogues, number of saves | ✅ | ✅ |
+| Player character, Jill's outfit, play area, poison | ✅ | ✅ |
+| Health, elapsed time | | ✅ |
+| Position (X/Y) and room | | ✅ |
+| Unlock all maps and files (including Jill's Diary) | | ✅ |
 
-## Contents
+## What a save looks like
 
-- `Library`
-  - `SaveGame` — main model for reading/writing `.bio3` save files.
-  - `Inventory`, `Item`, and enums describing in-save values.
-  - `ItemImage` mapping (ItemID → atlas index) and `OpenItemAtlasStream()` to get a read-only `Stream` to the embedded atlas image.
-  - Targets `netstandard2.0` so it can be referenced from many types of .NET projects.
+A save is plain bytes at fixed offsets. An inventory slot is four bytes: item, ammo, attribute, and a zero. Health is a 16-bit little-endian number, so `E7 03` is `0x03E7` = 999. The picture above and the one below are decoded from a real Sourcenext save.
 
-- `Bio3SourcenextSaveEditor`
-  - WPF UI project that depends on `Library`.
-  - Implements drawing/rendering helpers for items in `ItemImages/ItemImage.vb` (WPF-specific).
-  - Asynchronous load/save flows and status reporting in `MainWindow`.
+<p align="center">
+  <img src="./assets/readme/item-slot.svg" width="100%" alt="Left: one inventory slot, 0F FF 17 00, decoded as item ID 0F (M4A1 auto), 255 ammo, attribute 17 and a zero byte. Right: health bytes E7 03 read as 0x03E7, which is 999, and WithHealth(200) writing C8 00.">
+</p>
 
-## Getting Started
+The offsets come from the PC-version hex editing guide by Shockproof JAMO, **minus `0x2000`**: the original `BU00.SAV` holds 15 slots behind a 0x2000-byte table of contents, while a Sourcenext `.bio3` holds a single slot with none. The full map is on the [Save Format](https://github.com/aldirafa/Bio3SourcenextSaveEditor/wiki/Save-Format) wiki page.
 
-To get started with Bio3SourcenextSaveEditor, follow these steps:
+## How it works
 
-1. **Installation**:
-   - Ensure you have the **.NET SDK** installed on your machine. This solution targets **.NET 6**. You can download it from the [.NET downloads page](https://dotnet.microsoft.com/download).
+<p align="center">
+  <img src="./assets/readme/architecture.svg" width="100%" alt="A save.bio3 file is read by an internal SaveBuffer class that owns the offsets and validation. Two thin public models sit on top: the mutable Library.SaveGame, used by the WPF editor, and Library.Immutable.SaveGame. VB, C# and F# code can use either.">
+</p>
 
-   - Clone this repository to your local machine using Git:
-     ```bash
-     git clone https://github.com/yourusername/Bio3SourcenextSaveEditor.git
-     ```
-     (Replace `yourusername` with the actual username or organization name on GitHub.)
+- **`SaveBuffer`** (internal) is the only place that knows the save layout. A fix there applies to both models.
+- **`Library`** is the mutable model: set properties, call `Save()`.
+- **`Library.Immutable`** is the same data with `With…` methods that return a new save, which suits F#, functional code and undo/redo. Both give **byte-identical results** for the same edits, and the tests check that.
 
-   - Open the solution file `Bio3SourcenextSaveEditor.sln` in **Visual Studio**.
+## Quick start
 
-2. **Building the Solution**:
-   - Restore the required NuGet packages. In Visual Studio, this can be done by right-clicking on the solution in the Solution Explorer and selecting "Restore NuGet Packages".
-   - Build the solution by clicking on the "Build" menu and selecting "Build Solution" or simply press `Ctrl + Shift + B`.
+### Run the editor (Windows)
 
-3. **Running the Application**:
-   - Set `Bio3SourcenextSaveEditor` as the startup project. Right-click on the project in the Solution Explorer and select "Set as Startup Project".
-   - Run the application by clicking on the "Start" button in Visual Studio or press `F5`.
+You need the [.NET 10 SDK](https://dotnet.microsoft.com/download). The editor uses WPF, so it only runs on Windows.
 
-4. **Loading and Editing a Save File**:
-   - Once the application is running, click on the "Load Save File" button.
-   - Navigate to and select a `.bio3` save file.
-   - Make the desired changes to the save file using the application's interface.
-   - Save the changes by clicking on the "Save" button.
+```bash
+git clone https://github.com/aldirafa/Bio3SourcenextSaveEditor.git
+cd Bio3SourcenextSaveEditor
+dotnet run --project Bio3SourcenextSaveEditor
+```
 
-## Important Usage Notes
+Click **Load Save File**, pick a `.bio3`, edit, then **Save Changes**. Click any item in an inventory to change its ID, ammo and attribute.
 
-- **Inventory and Item semantics**:
-  - `Inventory` getters construct and return new `Inventory` instances from the internal save buffer. `Item` is a value type (`Structure`). To persist changes to the `SaveGame` internal buffer, you must set the modified `Inventory` back on the `SaveGame` property (e.g., `sg.JillsInventory = inv`).
+### Use the library
 
-- **Item atlas resource**:
-  - The item atlas PNG is embedded in the `Library` assembly. The library exposes `OpenItemAtlasStream()` which returns a `Stream` that UI code can use to build UI-specific image objects. This avoids bringing UI dependencies into the `Library` project.
+The library is not on NuGet yet. Reference `Library/Library.vbproj` from your project. It targets `net10.0` and has no UI dependencies.
 
-    Example (WPF):
+**Mutable** (VB.NET): inventories are copies, so assign them back.
 
-    ```vb
-    Dim s = Library.ItemImage.OpenItemAtlasStream()
-    If s IsNot Nothing Then
-        Dim bmp As New System.Windows.Media.Imaging.BitmapImage()
-        bmp.BeginInit()
-        bmp.StreamSource = s
-        bmp.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad
-        bmp.EndInit()
-        ' Use bmp
-    End If
-    ```
+```vbnet
+Dim save As New Library.SaveGame("save.bio3")
+save.Health = 200
 
-## Troubleshooting
+Dim inv = save.JillsInventory      ' a copy
+inv.SetItem(1, ItemID.Handgun, 15, ItemAttribute.AmmoDisplayGreen)
+save.JillsInventory = inv          ' assign it back to apply the change
+save.Save()
+```
 
-- If images do not appear, ensure the embedded resource `ItemImages/26073.png` is present in the `Library` assembly manifest. You can inspect assembly resources or ensure the `Library.vbproj` includes the PNG as an `EmbeddedResource`.
-- If modifications are not persisted when saving, double-check that you wrote changes back into the `SaveGame` (see Inventory note above). Many helpers create copies; the `SaveGame` writes the raw bytes when `Save()` is called.
+**Immutable** (C#): `save` never changes, `edited` is a new save.
 
-## Contributing
+```csharp
+using Library;
+using ImmutableSave = Library.Immutable.SaveGame;
 
-- The solution adopts a clear UI / core split. When adding features that involve visuals (drawing item overlays, alternative renderers), add them to the UI project rather than `Library`.
-- For fixes to save parsing, enum mappings, or resource packaging, update the `Library` project.
-- Open issues or pull requests with reproducible steps and example save files where possible.
+var save = new ImmutableSave("save.bio3");
+var edited = save
+    .WithHealth(200)
+    .WithPoisoned(false)
+    .WithJillsInventory(inv => inv.WithItem(1, ItemID.Handgun, 15, ItemAttribute.AmmoDisplayGreen));
+edited.Save();
+```
+
+<details>
+<summary>The same in F#</summary>
+
+```fsharp
+open Library
+open Library.Immutable
+
+let edited =
+    SaveGame("save.bio3")
+        .WithHealth(200s)
+        .WithPoisoned(false)
+        .WithJillsInventory(fun inv ->
+            inv.WithItem(1, ItemID.Handgun, 15uy, ItemAttribute.AmmoDisplayGreen))
+
+edited.Save()
+```
+
+</details>
+
+More examples, validation rules and conversions between the two models are in the [Library API guide](https://github.com/aldirafa/Bio3SourcenextSaveEditor/wiki/Library-API).
+
+## Status
+
+- ✅ Offsets were checked against **one real Sourcenext save**, and loading then saving it gives the **same bytes**. Every edit is covered by [tests](./Library.Tests).
+- ⚠️ **Not yet confirmed in the game:** that edited saves load, and whether the save has a checksum.
+- ⚠️ Still being researched: the save-name and room/event values, the unit of the time counter, and attribute values the guide does not list (for example the M4A1 uses `0x17`). See [Research Notes](https://github.com/aldirafa/Bio3SourcenextSaveEditor/wiki/Research-Notes).
+- The library validates what it can: negative health and item IDs above `0x85` (which crash the game) are rejected.
+
+## Documentation
+
+The [wiki](https://github.com/aldirafa/Bio3SourcenextSaveEditor/wiki) has the details:
+[Getting Started](https://github.com/aldirafa/Bio3SourcenextSaveEditor/wiki/Getting-Started) ·
+[Save Format](https://github.com/aldirafa/Bio3SourcenextSaveEditor/wiki/Save-Format) ·
+[Library API](https://github.com/aldirafa/Bio3SourcenextSaveEditor/wiki/Library-API) ·
+[Research Notes and Contributing](https://github.com/aldirafa/Bio3SourcenextSaveEditor/wiki/Research-Notes).
+Its source lives in [`wiki/`](./wiki) and is synced automatically, so propose wiki changes as pull requests.
+
+Run the tests with `dotnet test Library.Tests`. Found something odd in a save? Open an issue with the steps and, if you can, a before/after of the bytes.
+
+## Credits
+
+- Save offsets and item values: **"A guide to Resident Evil 3: Nemesis hex editing"** (v1.1) by **"Shockproof" Jamo Koivisto**, on [GameFAQs](https://gamefaqs.gamespot.com/pc/431704-resident-evil-3-nemesis/faqs/36465). The guide is not redistributed here.
+- Inventory sprites: *Resident Evil 3: Nemesis* (PlayStation), ripped by Ultimecia, via [The Spriters Resource](https://www.spriters-resource.com/playstation/resi3/asset/26073/).
+- *Resident Evil* is a trademark of Capcom. This is an unofficial fan tool.
 
 ## License
 
-- See `LICENSE` in the repository root for licensing terms.
-
-## Contact and Feedback
-
-- Open issues in this repository for bugs, feature requests, or questions.
-- When opening issues provide steps to reproduce and the environment you are using (OS, .NET version, Visual Studio version).
+[MIT](./LICENSE.txt)

@@ -1,0 +1,54 @@
+name: Sync wiki
+
+# Copies the wiki/ folder to the repository's GitHub wiki.
+# One-time setup: enable Wikis in Settings and create the first page in the GitHub UI.
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'wiki/**'
+      - '.github/workflows/wiki-sync.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wiki-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sync wiki/ to the GitHub wiki
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+
+          wiki_url="https://x-access-token:${GH_TOKEN}@github.com/${REPO}.wiki.git"
+          if ! git clone --depth 1 "$wiki_url" wiki-repo 2>/dev/null; then
+            echo "::error::Could not clone the wiki. Enable Wikis in the repository settings and create the first page once in the GitHub UI."
+            exit 1
+          fi
+
+          # Mirror the folder exactly: files removed from wiki/ are removed from the wiki.
+          find wiki-repo -mindepth 1 -maxdepth 1 ! -name '.git' -exec rm -rf {} +
+          cp -a wiki/. wiki-repo/
+
+          cd wiki-repo
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "Wiki is already up to date."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Sync wiki from ${GITHUB_SHA::7}"
+          git push
