@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-labelledby="t d">
+  <title id="t">Bio3SourcenextSaveEditor</title>
+  <desc id="d">Save editor and .NET library for Resident Evil 3: Nemesis (Sourcenext) .bio3 saves, shown with the real bytes of Jill's first inventory slots decoded.</desc>
+  <rect width="1200" height="420" rx="24" fill="#0C0D0F"/>
+  <g id="title-block">
+    <text x="56" y="84" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="18" letter-spacing="1" fill="#9A9DA4">RESIDENT EVIL 3: NEMESIS · SOURCENEXT .bio3</text>
+    <rect x="56" y="104" width="56" height="5" rx="2.5" fill="#E5483C"/>
+    <text x="56" y="176" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="64" font-weight="800" fill="#EDE8DC">Bio3Sourcenext</text>
+    <text x="56" y="246" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="64" font-weight="800" fill="#EDE8DC">SaveEditor</text>
+    <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="24" fill="#EDE8DC" fill-opacity="0.86">
+      <text x="56" y="296">Edit inventory, item box, health and more</text>
+      <text x="56" y="328">in a .bio3 save, from a WPF app or</text>
+      <text x="56" y="360">straight from your own .NET code.</text>
+    </g>
+    <text x="56" y="394" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="18" fill="#9A9DA4">VB.NET · net10.0 · mutable + immutable API</text>
+  </g>
+  <g id="specimen">
+    <rect x="620" y="40" width="524" height="348" rx="18" fill="#15171B" stroke="#2A2D33" stroke-width="1.5"/>
+    <text x="648" y="82" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="18" letter-spacing="0.5" fill="#9A9DA4">JILL'S INVENTORY · 0x040C</text>
+    <text x="1116" y="82" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="18" fill="#E3A72F">REAL SAVE BYTES</text>
+    <text x="755" y="116" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="18" fill="#9A9DA4">ID</text>
+    <text x="813" y="116" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="18" fill="#9A9DA4">AMMO</text>
+    <text x="871" y="116" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="18" fill="#9A9DA4">ATTR</text>
+    <text x="929" y="116" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="18" fill="#9A9DA4">00</text>
+    <text x="648" y="158" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="20" fill="#9A9DA4">0x40C</text>
+    <rect x="730" y="130" width="50" height="38" rx="8" fill="#2A1412" stroke="#E5483C" stroke-width="2"/><text x="755.0" y="156.7" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="22" font-weight="700" fill="#E5483C">0F</text>
+    <rect x="788" y="130" width="50" height="38" rx="8" fill="#1D2025" stroke="#2A2D33" stroke-width="1.5"/><text x="813.0" y="156.7" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="22" font-weight="700" fill="#EDE8DC">FF</text>
+    <rect x="846" y="130" width="50" height="38" rx="8" fill="#2A2210" stroke="#E3A72F" stroke-width="2"/><text x="871.0" y="156.7" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="22" font-weight="700" fill="#E3A72F">17</text>
+    <rect x="904" y="130" width="50" height="38" rx="8" fill="#1D2025" stroke="#2A2D33" stroke-width="1.5"/><text x="929.0" y="156.7" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="22" font-weight="700" fill="#9A9DA4">00</text>
+    <text x="974" y="157" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" fill="#EDE8DC">M4A1 auto</text>
+    <text x="648" y="202" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="20" fill="#9A9DA4">0x410</text>
+    <rect x="730" y="174" width="50" height="38" rx="8" fill="#2A1412" stroke="#E5483C" stroke-width="2"/><text x="755.0" y="200.7" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="22" font-weight="700" fill="#E5483C">05</text>
+    <rect x="788" y="174" width="50" height="38" rx="8" fill="#1D2025" stroke="#2A2D33" stroke-width="1.5"/><text x="813.0" y="200.7" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="22" font-weight="700" fill="#EDE8DC">06</text>
+    <rect x="846" y="174" width="50" height="38" rx="8" fill="#2A2210" stroke="#E3A72F" stroke-width="2"/><text x="871.0" y="200.7" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="22" font-weight="700" fill="#E3A72F">03</text>
+    <rect x="904" y="174" width="50" height="38" rx="8" fill="#1D2025" stroke="#2A2D33" stroke-width="1.5"/><text x="929.0" y="200.7" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="22" font-weight="700" fill="#9A9DA4">00</text>
+    <text x="974" y="201" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" fill="#EDE8DC">Magnum ∞</text>
+    <text x="648" y="246" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="20" fill="#9A9DA4">0x414</text>
+    <rect x="730" y="218" width="50" height="38" rx="8" fill="#2A1412" stroke="#E5483C" stroke-width="2"/><text x="755.0" y="244.7" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="22" font-weight="700" fill="#E5483C">0A</text>
+    <rect x="788" y="218" width="50" height="38" rx="8" fill="#1D2025" stroke="#2A2D33" stroke-width="1.5"/><text x="813.0" y="244.7" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="22" font-weight="700" fill="#EDE8DC">01</text>
+    <rect x="846" y="218" width="50" height="38" rx="8" fill="#2A2210" stroke="#E3A72F" stroke-width="2"/><text x="871.0" y="244.7" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="22" font-weight="700" fill="#E3A72F">03</text>
+    <rect x="904" y="218" width="50" height="38" rx="8" fill="#1D2025" stroke="#2A2D33" stroke-width="1.5"/><text x="929.0" y="244.7" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="22" font-weight="700" fill="#9A9DA4">00</text>
+    <text x="974" y="245" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" fill="#EDE8DC">Rocket ∞</text>
+    <text x="648" y="290" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="20" fill="#9A9DA4">0x418</text>
+    <rect x="730" y="262" width="50" height="38" rx="8" fill="#2A1412" stroke="#E5483C" stroke-width="2"/><text x="755.0" y="288.7" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="22" font-weight="700" fill="#E5483C">25</text>
+    <rect x="788" y="262" width="50" height="38" rx="8" fill="#1D2025" stroke="#2A2D33" stroke-width="1.5"/><text x="813.0" y="288.7" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="22" font-weight="700" fill="#EDE8DC">01</text>
+    <rect x="846" y="262" width="50" height="38" rx="8" fill="#1D2025" stroke="#2A2D33" stroke-width="1.5"/><text x="871.0" y="288.7" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="22" font-weight="700" fill="#9A9DA4">00</text>
+    <rect x="904" y="262" width="50" height="38" rx="8" fill="#1D2025" stroke="#2A2D33" stroke-width="1.5"/><text x="929.0" y="288.7" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="22" font-weight="700" fill="#9A9DA4">00</text>
+    <text x="974" y="289" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" fill="#EDE8DC">Herb G+B</text>
+    <text x="648" y="334" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="20" fill="#9A9DA4">0x41C</text>
+    <rect x="730" y="306" width="50" height="38" rx="8" fill="#2A1412" stroke="#E5483C" stroke-width="2"/><text x="755.0" y="332.7" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="22" font-weight="700" fill="#E5483C">20</text>
+    <rect x="788" y="306" width="50" height="38" rx="8" fill="#1D2025" stroke="#2A2D33" stroke-width="1.5"/><text x="813.0" y="332.7" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="22" font-weight="700" fill="#EDE8DC">01</text>
+    <rect x="846" y="306" width="50" height="38" rx="8" fill="#1D2025" stroke="#2A2D33" stroke-width="1.5"/><text x="871.0" y="332.7" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="22" font-weight="700" fill="#9A9DA4">00</text>
+    <rect x="904" y="306" width="50" height="38" rx="8" fill="#1D2025" stroke="#2A2D33" stroke-width="1.5"/><text x="929.0" y="332.7" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="22" font-weight="700" fill="#9A9DA4">00</text>
+    <text x="974" y="333" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" fill="#EDE8DC">First aid</text>
+    <text x="648" y="374" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="18" fill="#9A9DA4">4 bytes per slot: ID, ammo, attribute, 00</text>
+  </g>
+</svg>
