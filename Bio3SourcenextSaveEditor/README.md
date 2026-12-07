@@ -14,7 +14,7 @@ This project is proud to be fully developed in Visual Basic .NET.
 
 - Windows with .NET Desktop (WPF) support.
 - .NET SDK / Visual Studio with the .NET Desktop Development workload.
-- Recommended .NET SDK: .NET 6 or later (project uses WPF runtime).
+- Required .NET SDK: .NET 10 (the project targets `net10.0-windows`, WPF runtime, Windows only).
 
 ## Build and run
 
