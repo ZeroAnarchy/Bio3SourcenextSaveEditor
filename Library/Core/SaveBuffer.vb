@@ -56,7 +56,7 @@ Friend NotInheritable Class SaveBuffer
     ''' </summary>
     ''' <exception cref="InvalidDataException">Thrown when the data is too small to be a save.</exception>
     Public Sub New(data As Byte())
-        If data Is Nothing Then Throw New ArgumentNullException(NameOf(data))
+        ArgumentNullException.ThrowIfNull(data, NameOf(data))
         If data.Length < MinimumDataLength Then
             Throw New InvalidDataException($"Not a valid RE3 save: expected at least {MinimumDataLength} bytes but got {data.Length}.")
         End If
@@ -465,7 +465,7 @@ Friend NotInheritable Class SaveBuffer
     ''' </summary>
     ''' <exception cref="ArgumentException">Thrown when the inventory has the wrong size or contains an item ID the game cannot handle.</exception>
     Private Sub WriteInventory(value As Inventory, offset As Integer, slots As Integer, label As String)
-        If value Is Nothing Then Throw New ArgumentNullException(NameOf(value))
+        ArgumentNullException.ThrowIfNull(value, NameOf(value))
         If value.Size <> slots Then
             Throw New ArgumentException($"{label} must have {slots} slots but has {value.Size}.", NameOf(value))
         End If

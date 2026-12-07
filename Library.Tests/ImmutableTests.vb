@@ -207,4 +207,14 @@ Public Class ImmutableTests
         Assert.Equal(CByte(3), other.Ammo)
         Assert.Equal(ItemAttribute.NoAmmoDisplay, other.Attribute)
     End Sub
+
+    <Fact>
+    Public Sub NullArguments_ThrowWithParamName()
+        ' VB ignores [CallerArgumentExpression], so the name must be passed explicitly.
+        Dim inv = New ImmutableInv(New Byte(7) {})
+        Assert.Equal("update", Assert.Throws(Of ArgumentNullException)(Function() inv.WithItem(0, CType(Nothing, Func(Of Item, Item)))).ParamName)
+        Assert.Equal("value", Assert.Throws(Of ArgumentNullException)(Function() Sample().WithJillsInventory(CType(Nothing, ImmutableInv))).ParamName)
+        Assert.Equal("data", Assert.Throws(Of ArgumentNullException)(Function() New MutableSave(CType(Nothing, Byte()), "x.bio3")).ParamName)
+        Assert.Equal("Items", Assert.Throws(Of ArgumentNullException)(Function() New Inventory(CType(Nothing, Byte()))).ParamName)
+    End Sub
 End Class

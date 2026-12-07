@@ -16,7 +16,7 @@ Namespace Immutable
         ''' Creates an inventory from items. The array is copied.
         ''' </summary>
         Public Sub New(items As IEnumerable(Of Item))
-            If items Is Nothing Then Throw New ArgumentNullException(NameOf(items))
+            ArgumentNullException.ThrowIfNull(items, NameOf(items))
             _items = items.ToArray()
         End Sub
 
@@ -88,7 +88,7 @@ Namespace Immutable
         ''' e.g. <c>inv.WithItem(0, Function(i) i.WithAmmo(15))</c>.
         ''' </summary>
         Public Function WithItem(index As Integer, update As Func(Of Item, Item)) As Inventory
-            If update Is Nothing Then Throw New ArgumentNullException(NameOf(update))
+            ArgumentNullException.ThrowIfNull(update, NameOf(update))
             Return WithItem(index, update(Me(index)))
         End Function
 
@@ -104,7 +104,7 @@ Namespace Immutable
         ''' </summary>
         ''' <exception cref="ArgumentException">Thrown when the count differs.</exception>
         Public Function WithItems(newItems As IEnumerable(Of Item)) As Inventory
-            If newItems Is Nothing Then Throw New ArgumentNullException(NameOf(newItems))
+            ArgumentNullException.ThrowIfNull(newItems, NameOf(newItems))
             Dim list = newItems.ToArray()
             If list.Length <> _items.Length Then
                 Throw New ArgumentException($"newItems must have exactly {_items.Length} items.", NameOf(newItems))
@@ -130,7 +130,7 @@ Namespace Immutable
         ''' Creates an immutable inventory from a mutable one.
         ''' </summary>
         Public Shared Function FromMutable(source As Global.Library.Inventory) As Inventory
-            If source Is Nothing Then Throw New ArgumentNullException(NameOf(source))
+            ArgumentNullException.ThrowIfNull(source, NameOf(source))
             Return New Inventory(source.GetItems())
         End Function
 

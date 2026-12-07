@@ -32,7 +32,7 @@ Public Class Inventory
     ''' <param name="Items">The byte array containing the item data. Its length must be a multiple of 4.</param>
     ''' <exception cref="ArgumentException">Thrown when the length is not a multiple of 4.</exception>
     Public Sub New(Items() As Byte)
-        If Items Is Nothing Then Throw New ArgumentNullException(NameOf(Items))
+        ArgumentNullException.ThrowIfNull(Items, NameOf(Items))
         If Items.Length Mod ItemSize <> 0 Then
             Throw New ArgumentException($"Inventory data length must be a multiple of {ItemSize} bytes (was {Items.Length}).", NameOf(Items))
         End If
@@ -51,7 +51,7 @@ Public Class Inventory
     ''' </summary>
     ''' <param name="Items">The array of Item objects. The array is copied.</param>
     Public Sub New(Items As Item())
-        If Items Is Nothing Then Throw New ArgumentNullException(NameOf(Items))
+        ArgumentNullException.ThrowIfNull(Items, NameOf(Items))
         Me.Items = CType(Items.Clone(), Item())
     End Sub
 
@@ -83,7 +83,7 @@ Public Class Inventory
     ''' <returns>True if the items were set successfully; otherwise, false.</returns>
     ''' <exception cref="ArgumentException">Thrown when the length of NewItems does not match <see cref="Size"/>.</exception>
     Public Function SetItems(NewItems As Item()) As Boolean
-        If NewItems Is Nothing Then Throw New ArgumentNullException(NameOf(NewItems))
+        ArgumentNullException.ThrowIfNull(NewItems, NameOf(NewItems))
         If NewItems.Length <> Items.Length Then
             Throw New ArgumentException($"NewItems must have exactly {Items.Length} items.", NameOf(NewItems))
         End If

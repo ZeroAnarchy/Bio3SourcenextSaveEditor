@@ -92,7 +92,7 @@ Namespace Immutable
         ''' Creates an immutable save from a mutable one, copying its current data.
         ''' </summary>
         Public Shared Function FromMutable(source As Global.Library.SaveGame) As SaveGame
-            If source Is Nothing Then Throw New ArgumentNullException(NameOf(source))
+            ArgumentNullException.ThrowIfNull(source, NameOf(source))
             Return New SaveGame(source.CloneBuffer(), source.File)
         End Function
 
@@ -109,7 +109,7 @@ Namespace Immutable
         ''' Returns a new save that points at a different file. The data is unchanged.
         ''' </summary>
         Public Function WithFile(newFile As FileInfo) As SaveGame
-            If newFile Is Nothing Then Throw New ArgumentNullException(NameOf(newFile))
+            ArgumentNullException.ThrowIfNull(newFile, NameOf(newFile))
             Return New SaveGame(buffer, newFile) ' safe to share: the buffer is never modified
         End Function
 
@@ -415,7 +415,7 @@ Namespace Immutable
         ''' </summary>
         ''' <exception cref="ArgumentException">Thrown for the wrong slot count or an item ID above 0x85.</exception>
         Public Function WithJillsInventory(value As Inventory) As SaveGame
-            If value Is Nothing Then Throw New ArgumentNullException(NameOf(value))
+            ArgumentNullException.ThrowIfNull(value, NameOf(value))
             Return Edit(Sub(b) b.JillsInventory = value.ToMutable())
         End Function
 
@@ -424,7 +424,7 @@ Namespace Immutable
         ''' e.g. <c>save.WithJillsInventory(Function(inv) inv.WithItem(0, ItemID.Handgun, 15, ItemAttribute.AmmoDisplayGreen))</c>.
         ''' </summary>
         Public Function WithJillsInventory(update As Func(Of Inventory, Inventory)) As SaveGame
-            If update Is Nothing Then Throw New ArgumentNullException(NameOf(update))
+            ArgumentNullException.ThrowIfNull(update, NameOf(update))
             Return WithJillsInventory(update(JillsInventory))
         End Function
 
@@ -442,7 +442,7 @@ Namespace Immutable
         ''' </summary>
         ''' <exception cref="ArgumentException">Thrown for the wrong slot count or an item ID above 0x85.</exception>
         Public Function WithJillsItemBox(value As Inventory) As SaveGame
-            If value Is Nothing Then Throw New ArgumentNullException(NameOf(value))
+            ArgumentNullException.ThrowIfNull(value, NameOf(value))
             Return Edit(Sub(b) b.JillsItemBox = value.ToMutable())
         End Function
 
@@ -451,7 +451,7 @@ Namespace Immutable
         ''' e.g. <c>save.WithJillsItemBox(Function(inv) inv.WithItem(0, ItemID.Handgun, 15, ItemAttribute.AmmoDisplayGreen))</c>.
         ''' </summary>
         Public Function WithJillsItemBox(update As Func(Of Inventory, Inventory)) As SaveGame
-            If update Is Nothing Then Throw New ArgumentNullException(NameOf(update))
+            ArgumentNullException.ThrowIfNull(update, NameOf(update))
             Return WithJillsItemBox(update(JillsItemBox))
         End Function
 
@@ -469,7 +469,7 @@ Namespace Immutable
         ''' </summary>
         ''' <exception cref="ArgumentException">Thrown for the wrong slot count or an item ID above 0x85.</exception>
         Public Function WithCarlosInventory(value As Inventory) As SaveGame
-            If value Is Nothing Then Throw New ArgumentNullException(NameOf(value))
+            ArgumentNullException.ThrowIfNull(value, NameOf(value))
             Return Edit(Sub(b) b.CarlosInventory = value.ToMutable())
         End Function
 
@@ -478,7 +478,7 @@ Namespace Immutable
         ''' e.g. <c>save.WithCarlosInventory(Function(inv) inv.WithItem(0, ItemID.Handgun, 15, ItemAttribute.AmmoDisplayGreen))</c>.
         ''' </summary>
         Public Function WithCarlosInventory(update As Func(Of Inventory, Inventory)) As SaveGame
-            If update Is Nothing Then Throw New ArgumentNullException(NameOf(update))
+            ArgumentNullException.ThrowIfNull(update, NameOf(update))
             Return WithCarlosInventory(update(CarlosInventory))
         End Function
 
@@ -496,7 +496,7 @@ Namespace Immutable
         ''' </summary>
         ''' <exception cref="ArgumentException">Thrown for the wrong slot count or an item ID above 0x85.</exception>
         Public Function WithCarlosItemBox(value As Inventory) As SaveGame
-            If value Is Nothing Then Throw New ArgumentNullException(NameOf(value))
+            ArgumentNullException.ThrowIfNull(value, NameOf(value))
             Return Edit(Sub(b) b.CarlosItemBox = value.ToMutable())
         End Function
 
@@ -505,7 +505,7 @@ Namespace Immutable
         ''' e.g. <c>save.WithCarlosItemBox(Function(inv) inv.WithItem(0, ItemID.Handgun, 15, ItemAttribute.AmmoDisplayGreen))</c>.
         ''' </summary>
         Public Function WithCarlosItemBox(update As Func(Of Inventory, Inventory)) As SaveGame
-            If update Is Nothing Then Throw New ArgumentNullException(NameOf(update))
+            ArgumentNullException.ThrowIfNull(update, NameOf(update))
             Return WithCarlosItemBox(update(CarlosItemBox))
         End Function
 

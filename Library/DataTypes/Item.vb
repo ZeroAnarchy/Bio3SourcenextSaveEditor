@@ -51,7 +51,7 @@ Public Structure Item
     ''' </remarks>
     <Description("Initializes a new instance of the Item structure from a byte array.")>
     Public Sub New(bytes As Byte())
-        If bytes Is Nothing Then Throw New ArgumentNullException(NameOf(bytes))
+        ArgumentNullException.ThrowIfNull(bytes, NameOf(bytes))
         If bytes.Length <> 4 Then
             Throw New InvalidCastException($"Byte array for Item must be exactly 4 bytes long. Current bytes data: {BitConverter.ToString(bytes)}.")
         End If
